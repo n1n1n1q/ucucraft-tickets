@@ -1,0 +1,45 @@
+# =====================================================================
+#  UcuCraft Tickets
+#  Everything user-facing lives in lang/<language>.yml
+# =====================================================================
+
+# Language file to load from the lang/ folder (without extension), e.g. en, uk
+language: en
+
+prefix:
+  # Prefix prepended to in-game plugin messages. Supports & colour codes.
+  chat: "&8[&bTickets&8]&r "
+
+# Permission nodes. Rename freely to match your LuckPerms setup.
+permissions:
+  # Create / list / view / comment on your own tickets.
+  use: "ucucraft.tickets.use"
+  # View and manage every ticket (close, reopen, assign, reload).
+  admin: "ucucraft.tickets.admin"
+  # Receive in-game ticket notifications (join alerts, new tickets).
+  notify: "ucucraft.tickets.notify"
+
+tickets:
+  # Alert admins (with the notify permission) about open tickets when they join.
+  notify-admins-on-join: true
+  # Let ticket owners close their own tickets.
+  allow-user-close: true
+  # Maximum open tickets per player (0 = unlimited).
+  max-open-per-user: 5
+
+telegram:
+  # Master switch for the Telegram bot. When false nothing is started.
+  enabled: false
+  # Bot token from @BotFather.
+  bot-token: "PUT-YOUR-BOT-TOKEN-HERE"
+  # Chat (or group) id that receives notifications and may run commands.
+  chat-id: "PUT-YOUR-CHAT-ID-HERE"
+  # Long-polling timeout in seconds.
+  poll-interval: 3
+  # Prefix prepended to messages sent to Telegram.
+  prefix: "🎫 "
+  # Which events are pushed to Telegram.
+  notify:
+    new-ticket: true
+    ticket-closed: true
+    new-comment: true

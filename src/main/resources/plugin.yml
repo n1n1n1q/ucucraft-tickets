@@ -1,0 +1,25 @@
+name: UcuCraftTickets
+version: ${version}
+main: com.ucucraft.tickets.TicketsPlugin
+api-version: '26.2'
+author: UcuCraft
+description: ${description}
+
+commands:
+  ticket:
+    description: Create and manage support tickets.
+    usage: /ticket help
+    aliases: [tickets]
+
+# Default node names. Actual nodes checked at runtime are configurable in config.yml,
+# so managing them with LuckPerms (or any permission plugin) works out of the box.
+permissions:
+  ucucraft.tickets.use:
+    description: Create and manage your own tickets.
+    default: true
+  ucucraft.tickets.admin:
+    description: View and manage all tickets.
+    default: op
+  ucucraft.tickets.notify:
+    description: Receive ticket notifications in-game.
+    default: op

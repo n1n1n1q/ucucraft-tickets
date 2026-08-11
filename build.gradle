@@ -1,0 +1,38 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.ucucraft'
+version = '1.0.0'
+description = 'Ticket system for Paper with permission-based exposure and Telegram integration.'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    // Provided by the server at runtime. Paper uses calendar versioning (26.2).
+    compileOnly 'io.papermc.paper:paper-api:26.2.build.111-stable'
+    // Bundled with Paper; used for persistence and Telegram JSON.
+    compileOnly 'com.google.code.gson:gson:2.11.0'
+}
+
+// Fill ${version}/${description} in plugin.yml at build time.
+tasks.named('processResources') {
+    def tokens = [version: project.version.toString(), description: project.description]
+    inputs.properties(tokens)
+    filesMatching('plugin.yml') {
+        expand(tokens)
+    }
+}
+
+tasks.named('jar') {
+    archiveBaseName = 'UcuCraftTickets'
+}

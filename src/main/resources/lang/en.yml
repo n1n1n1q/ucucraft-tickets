@@ -1,0 +1,79 @@
+# English language file. {placeholders} are replaced at runtime. & colour codes supported.
+
+no-permission: "&cYou don't have permission to do that."
+player-only: "&cOnly players can use this command."
+unknown-command: "&cUnknown subcommand. Use &f/ticket help&c."
+invalid-id: "&cInvalid ticket id: &f{id}"
+ticket-not-found: "&cNo ticket found with id &f#{id}&c."
+not-your-ticket: "&cThat ticket doesn't belong to you."
+reload-success: "&aConfiguration reloaded."
+
+usage-create: "&cUsage: &f/ticket create <message>"
+usage-view: "&cUsage: &f/ticket view <id>"
+usage-comment: "&cUsage: &f/ticket comment <id> <message>"
+usage-close: "&cUsage: &f/ticket close <id>"
+usage-reopen: "&cUsage: &f/ticket reopen <id>"
+usage-assign: "&cUsage: &f/ticket assign <id> [player]"
+
+max-open-reached: "&cYou already have the maximum of &f{max}&c open tickets."
+close-not-allowed: "&cYou are not allowed to close tickets."
+
+ticket-created: "&aTicket &f#{id}&a created. Staff have been notified."
+ticket-closed: "&aTicket &f#{id}&a has been closed."
+ticket-reopened: "&aTicket &f#{id}&a has been reopened."
+ticket-assigned: "&aTicket &f#{id}&a assigned to &f{assignee}&a."
+ticket-unassigned: "&aTicket &f#{id}&a is now unassigned."
+comment-added: "&aComment added to ticket &f#{id}&a."
+
+# Notifications
+notify-new-ticket: "&e[New ticket] &f#{id} &7by &f{owner}&7: &f{message}"
+notify-owner-reply: "&e[Ticket #{id}] &f{author}&7: &f{message}"
+notify-owner-closed: "&eYour ticket &f#{id}&e was closed by &f{by}&e."
+notify-admin-comment: "&e[Ticket #{id}] &f{author}&7 commented: &f{message}"
+join-open-tickets: "&eThere are &f{count}&e open ticket(s). Click to view."
+
+# Listings
+list-header: "&8&m----&r &bYour tickets &8&m----"
+list-header-admin: "&8&m----&r &bOpen tickets &8&m----"
+list-empty: "&7No tickets to show."
+list-entry: "&8#&f{id} &7[{status}&7] &f{message}"
+list-entry-hover: "&7Click to view ticket #{id}"
+
+status-open: "&aOPEN"
+status-closed: "&cCLOSED"
+
+# Ticket detail view
+view-header: "&8&m----&r &bTicket #{id} &8&m----"
+view-status: "&7Status: {status}"
+view-owner: "&7Owner: &f{owner}"
+view-assignee: "&7Assigned: &f{assignee}"
+view-created: "&7Created: &f{date}"
+view-message: "&7Message: &f{message}"
+view-comments-header: "&7Comments:"
+view-comment-entry: "&8 - &f{author} &7({date})&8: &f{message}"
+view-no-comments: "&8 (no comments)"
+none: "none"
+
+# Help
+help-header: "&8&m----&r &bTickets help &8&m----"
+help-create: "&f/ticket create <message> &7- open a new ticket"
+help-list: "&f/ticket list &7- list your tickets"
+help-view: "&f/ticket view <id> &7- view a ticket"
+help-comment: "&f/ticket comment <id> <message> &7- add a comment"
+help-close: "&f/ticket close <id> &7- close a ticket"
+help-admin-header: "&7Admin:"
+help-open: "&f/ticket open &7- list all open tickets"
+help-reopen: "&f/ticket reopen <id> &7- reopen a ticket"
+help-assign: "&f/ticket assign <id> [player] &7- assign a ticket"
+help-reload: "&f/ticket reload &7- reload configuration"
+
+# Telegram
+tg-new-ticket: "New ticket #{id} from {owner}:\n{message}"
+tg-closed: "Ticket #{id} closed by {by}."
+tg-comment: "New comment on ticket #{id} by {author}:\n{message}"
+tg-help: "Commands:\n/list - open tickets\n/view <id>\n/close <id>\n/reopen <id>\n/reply <id> <text>"
+tg-list-empty: "No open tickets."
+tg-not-found: "No ticket #{id}."
+tg-closed-ok: "Ticket #{id} closed."
+tg-reopened-ok: "Ticket #{id} reopened."
+tg-reply-ok: "Reply added to ticket #{id}."
