@@ -1,7 +1,7 @@
 name: UcuCraftTickets
 version: ${version}
 main: com.ucucraft.tickets.TicketsPlugin
-api-version: '26.2'
+api-version: '26.4'
 author: UcuCraft
 description: ${description}
 

@@ -3,8 +3,8 @@ plugins {
 }
 
 group = 'com.ucucraft'
-version = '1.0.0'
-description = 'Ticket system for Paper with permission-based exposure and Telegram integration.'
+version = '1.1.0'
+description = 'In-game support tickets with staff permissions and an optional Telegram integration for Paper.'
 
 java {
     toolchain {
@@ -18,8 +18,8 @@ repositories {
 }
 
 dependencies {
-    // Provided by the server at runtime. Paper uses calendar versioning (26.2).
-    compileOnly 'io.papermc.paper:paper-api:26.2.build.111-stable'
+    // Provided by the server at runtime. Paper uses calendar versioning (26.4).
+    compileOnly 'io.papermc.paper:paper-api:26.4.build.61-alpha'
     // Bundled with Paper; used for persistence and Telegram JSON.
     compileOnly 'com.google.code.gson:gson:2.11.0'
 }

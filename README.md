@@ -1,8 +1,6 @@
 # UcuCraft Tickets
 
-A support-ticket plugin for Paper **26.2** (Java **25**). Players open tickets,
-staff manage them in-game or from **Telegram**, and permission exposure works with
-LuckPerms or any permission plugin.
+In-game support tickets with staff permissions and an optional Telegram integration for Paper. Players open tickets in game. Staff can manage them from Minecraft or Telegram. Requires Paper 26.4 and Java 25.
 
 ## Features
 
