@@ -50,7 +50,7 @@ The nodes can be renamed under `permissions:` in `config.yml`; keep the defaults
 
 ## Messages
 
-Chat messages use the `[Tickets]` prefix in dark aqua (`[Тікети]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. `lang/en.yml` and `lang/uk.yml` hold every message in MiniMessage, including the Telegram texts (`tg-*`, sent as plain text). Text that players type is inserted literally, so ticket messages cannot carry formatting. New keys are added to an existing language file on startup and edited values are kept. Telegram messages start with `telegram.prefix` from `config.yml`.
+Chat messages use the `[Tickets]` prefix in dark aqua (`[Тікети]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. `lang/en.yml` and `lang/uk.yml` hold every message in MiniMessage, including the Telegram texts (`tg-*`, sent as plain text). Text that players type is inserted literally, so ticket messages cannot carry formatting. New keys are added to an existing language file on startup and edited values are kept. Telegram messages start with `telegram.prefix` from `config.yml`.
 
 ## Telegram
 
