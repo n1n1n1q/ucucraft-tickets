@@ -20,9 +20,6 @@ public class PluginConfig {
         return cfg().getString("language", "en");
     }
 
-    public String chatPrefix() {
-        return cfg().getString("prefix.chat", "");
-    }
 
     public String permUse() {
         return cfg().getString("permissions.use", "ucucraft.tickets.use");

@@ -1,14 +1,10 @@
 # =====================================================================
-#  UcuCraft Tickets
-#  Everything user-facing lives in lang/<language>.yml
+#  UCUCraft Tickets
+#  Everything user-facing, including the chat prefix, lives in lang/<language>.yml
 # =====================================================================
 
 # Language file to load from the lang/ folder (without extension), e.g. en, uk
 language: en
-
-prefix:
-  # Prefix prepended to in-game plugin messages. Supports & colour codes.
-  chat: "&8[&bTickets&8]&r "
 
 # Permission nodes. Rename freely to match your LuckPerms setup.
 permissions:

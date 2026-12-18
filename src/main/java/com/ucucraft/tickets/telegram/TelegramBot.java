@@ -40,7 +40,7 @@ public class TelegramBot {
 
     public void start() {
         running = true;
-        thread = new Thread(this::loop, "UcuCraft-Telegram");
+        thread = new Thread(this::loop, "UcucraftTickets-Telegram");
         thread.setDaemon(true);
         thread.start();
         logger.info("Telegram bot started.");
