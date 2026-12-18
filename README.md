@@ -1,4 +1,4 @@
-# UcuCraft Tickets
+# UCUCraft Tickets
 
 In-game support tickets with staff permissions and an optional Telegram integration for Paper. Players open tickets in game. Staff can manage them from Minecraft or Telegram. Requires Paper 26.4 and Java 25.
 
@@ -10,7 +10,7 @@ In-game support tickets with staff permissions and an optional Telegram integrat
 - Permission nodes are configurable, so LuckPerms controls who sees what.
 - Optional Telegram bot: pushes events and accepts management commands.
 - Everything user-facing lives in per-language files (`lang/en.yml`, `lang/uk.yml`).
-- Tickets persist to `plugins/UcuCraftTickets/tickets.json`.
+- Tickets persist to `plugins/UcucraftTickets/tickets.json`.
 
 ## Build
 
@@ -18,7 +18,7 @@ In-game support tickets with staff permissions and an optional Telegram integrat
 gradle build
 ```
 
-The plugin jar is written to `build/libs/UcuCraftTickets-1.0.0.jar`.
+The plugin jar is written to `build/libs/ucucraft-tickets-0.9.0.jar`.
 Drop it into your server's `plugins/` folder and restart.
 
 ## Commands
@@ -27,6 +27,7 @@ All under `/ticket` (alias `/tickets`).
 
 | Command | Permission | Description |
 |---|---|---|
+| `/ticket help` | `use` | List the commands you can use |
 | `/ticket create <message>` | `use` | Open a new ticket |
 | `/ticket list` | `use` | List your tickets |
 | `/ticket view <id>` | `use` / owner | View a ticket |
@@ -37,15 +38,19 @@ All under `/ticket` (alias `/tickets`).
 | `/ticket assign <id> [player]` | `admin` | Assign (`none` to clear) |
 | `/ticket reload` | `admin` | Reload config and language |
 
-## Permissions (configurable in `config.yml`)
+## Permissions
 
-| Default node | Purpose |
-|---|---|
-| `ucucraft.tickets.use` | Create/manage own tickets |
-| `ucucraft.tickets.admin` | Manage all tickets |
-| `ucucraft.tickets.notify` | Receive in-game notifications |
+| Permission | Default | Grants |
+|---|---|---|
+| `ucucraft.tickets.use` | true | Create and manage your own tickets |
+| `ucucraft.tickets.admin` | op | Manage all tickets |
+| `ucucraft.tickets.notify` | op | In-game ticket notifications |
 
-Rename the nodes in `config.yml` to match your LuckPerms setup.
+The nodes can be renamed under `permissions:` in `config.yml`; keep the defaults unless a permission plugin setup needs otherwise.
+
+## Messages
+
+Chat messages use the `[Tickets]` prefix in dark aqua (`[Тікети]` in Ukrainian). The plugin sends nothing to the action bar, boss bar or titles, and follows the [plugin conventions](https://github.com/n1n1n1q/ucucraft-map/blob/main/CONVENTIONS.md) with no exceptions. `lang/en.yml` and `lang/uk.yml` hold every message in MiniMessage, including the Telegram texts (`tg-*`, sent as plain text). Text that players type is inserted literally, so ticket messages cannot carry formatting. New keys are added to an existing language file on startup and edited values are kept. Telegram messages start with `telegram.prefix` from `config.yml`.
 
 ## Telegram
 

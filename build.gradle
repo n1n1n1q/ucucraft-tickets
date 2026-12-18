@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.ucucraft'
-version = '1.1.0'
+version = '0.9.0'
 description = 'In-game support tickets with staff permissions and an optional Telegram integration for Paper.'
 
 java {
@@ -22,6 +22,13 @@ dependencies {
     compileOnly 'io.papermc.paper:paper-api:26.4.build.61-alpha'
     // Bundled with Paper; used for persistence and Telegram JSON.
     compileOnly 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'io.papermc.paper:paper-api:26.4.build.61-alpha'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }
 
 // Fill ${version}/${description} in plugin.yml at build time.
@@ -33,6 +40,3 @@ tasks.named('processResources') {
     }
 }
 
-tasks.named('jar') {
-    archiveBaseName = 'UcuCraftTickets'
-}

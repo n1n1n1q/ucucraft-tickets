@@ -1,8 +1,8 @@
-name: UcuCraftTickets
+name: UcucraftTickets
 version: ${version}
 main: com.ucucraft.tickets.TicketsPlugin
 api-version: '26.4'
-author: UcuCraft
+author: Ucucraft
 description: ${description}
 
 commands:

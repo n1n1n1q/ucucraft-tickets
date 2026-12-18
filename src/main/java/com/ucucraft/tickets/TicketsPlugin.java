@@ -27,7 +27,7 @@ public final class TicketsPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         this.config = new PluginConfig(this);
-        this.messages = new Messages(this, config.language(), config.chatPrefix());
+        this.messages = new Messages(this, config.language());
 
         this.ticketManager = new TicketManager(new TicketStorage(this));
         this.ticketManager.addListener(new InGameNotifier(this, config, messages));
@@ -41,7 +41,7 @@ public final class TicketsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new AdminJoinListener(this, config, messages, ticketManager), this);
 
-        getLogger().info("UcuCraft Tickets enabled.");
+        getLogger().info("UCUCraft Tickets enabled.");
     }
 
     @Override
@@ -50,13 +50,13 @@ public final class TicketsPlugin extends JavaPlugin {
         if (ticketManager != null) {
             ticketManager.save();
         }
-        getLogger().info("UcuCraft Tickets disabled.");
+        getLogger().info("UCUCraft Tickets disabled.");
     }
 
     /** Re-reads config.yml and the language file, and restarts the Telegram bot. */
     public void reload() {
         reloadConfig();
-        messages.reload(this, config.language(), config.chatPrefix());
+        messages.reload(this, config.language());
         teardownTelegram();
         setupTelegram();
     }
