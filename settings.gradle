@@ -1,1 +1,4 @@
 rootProject.name = 'ucucraft-tickets'
+
+// Auth's API: who a Telegram user is. Without the sibling checkout, put its jar in libs/.
+if (file('../ucucraft-auth').isDirectory()) includeBuild('../ucucraft-auth')

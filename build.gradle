@@ -4,7 +4,7 @@ plugins {
 
 group = 'com.ucucraft'
 version = '0.9.0'
-description = 'In-game support tickets with staff permissions and an optional Telegram integration for Paper.'
+description = 'Support tickets by type, opened in game or through a Telegram bot, answered by staff from Minecraft or Telegram.'
 
 java {
     toolchain {
@@ -17,12 +17,19 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 
+// Auth's API names the player behind a Telegram message. Optional at runtime (softdepend).
+def sibling = { String dir, String module, String jar ->
+    file("../$dir").isDirectory() ? module : files("libs/$jar")
+}
+
 dependencies {
+    compileOnly sibling('ucucraft-auth', 'net.ucucraft:ucucraft-auth:0.9.0', 'ucucraft-auth-0.9.0.jar')
     // Provided by the server at runtime. Paper uses calendar versioning (26.4).
     compileOnly 'io.papermc.paper:paper-api:26.4.build.61-alpha'
     // Bundled with Paper; used for persistence and Telegram JSON.
     compileOnly 'com.google.code.gson:gson:2.11.0'
     testImplementation 'io.papermc.paper:paper-api:26.4.build.61-alpha'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

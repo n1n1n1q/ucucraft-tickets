@@ -3,6 +3,7 @@ version: ${version}
 main: com.ucucraft.tickets.TicketsPlugin
 api-version: '26.4'
 author: Ucucraft
+softdepend: [UcucraftAuth]
 description: ${description}
 
 commands:

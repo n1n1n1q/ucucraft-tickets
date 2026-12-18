@@ -54,11 +54,12 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
         switch (args[0].toLowerCase()) {
             case "help" -> sendHelp(sender);
             case "create", "new" -> create(sender, args);
+            case "types" -> types(sender);
             case "list" -> list(sender);
             case "view", "show" -> view(sender, args);
             case "comment" -> comment(sender, args);
             case "close" -> close(sender, args);
-            case "open" -> openList(sender);
+            case "open" -> openList(sender, args);
             case "reopen" -> reopen(sender, args);
             case "assign" -> assign(sender, args);
             case "reload" -> reload(sender);
@@ -83,10 +84,23 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(messages().get("max-open-reached", "max", String.valueOf(max)));
             return;
         }
-        String message = join(args, 1);
-        Ticket ticket = tickets().createTicket(
-                player.getUniqueId().toString(), player.getName(), message);
-        sender.sendMessage(messages().get("ticket-created", "id", String.valueOf(ticket.getId())));
+        // "/ticket create bug the door is stuck": a first word that names a type picks it.
+        var type = config().type(args[1]);
+        int from = type != null ? 2 : 1;
+        if (type != null && args.length < 3) {
+            sender.sendMessage(messages().get("usage-create"));
+            return;
+        }
+        String message = join(args, from);
+        if (message.length() > config().maxMessageLength()) {
+            sender.sendMessage(messages().get("message-too-long", "max", String.valueOf(config().maxMessageLength())));
+            return;
+        }
+        Long telegram = config().telegramNotifyLinked() ? plugin.identity().telegramOf(player.getUniqueId()) : null;
+        Ticket ticket = tickets().createTicket(player.getUniqueId().toString(), player.getName(), message,
+                type != null ? type.id() : com.ucucraft.tickets.model.Ticket.DEFAULT_TYPE, "game", telegram, List.of());
+        sender.sendMessage(messages().get("ticket-created", "id", String.valueOf(ticket.getId()),
+                "type", typeName(ticket.getType())));
     }
 
     private void list(CommandSender sender) {
@@ -165,11 +179,24 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
 
     // ---- Admin actions -------------------------------------------------
 
-    private void openList(CommandSender sender) {
+    private void types(CommandSender sender) {
+        if (!requireUse(sender)) {
+            return;
+        }
+        sender.sendMessage(messages().line("types-header"));
+        for (var t : config().types()) {
+            sender.sendMessage(messages().line("types-entry", "id", t.id(), "type", typeName(t.id()), "hint", typeHint(t.id()))
+                    .clickEvent(ClickEvent.suggestCommand("/ticket create " + t.id() + " ")));
+        }
+    }
+
+    private void openList(CommandSender sender, String[] args) {
         if (!requireAdmin(sender)) {
             return;
         }
-        List<Ticket> open = tickets().getOpen();
+        var filter = args.length > 1 ? config().type(args[1]) : null;
+        List<Ticket> open = tickets().getOpen().stream()
+                .filter(t -> filter == null || t.getType().equals(filter.id())).toList();
         sender.sendMessage(messages().line("list-header-admin"));
         if (open.isEmpty()) {
             sender.sendMessage(messages().line("list-empty"));
@@ -233,6 +260,7 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
                 ? ticket.getMessage().substring(0, LIST_PREVIEW) + "…" : ticket.getMessage();
         return messages().line("list-entry",
                         "id", String.valueOf(ticket.getId()),
+                        "type", typeName(ticket.getType()),
                         "status", statusRaw,
                         "message", preview)
                 .hoverEvent(HoverEvent.showText(
@@ -246,11 +274,16 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
         String assignee = ticket.getAssignee() != null ? ticket.getAssignee() : messages().raw("none");
         sender.sendMessage(messages().line("view-header", "id", String.valueOf(ticket.getId())));
         sender.sendMessage(messages().line("view-status", "status", statusRaw));
+        sender.sendMessage(messages().line("view-type", "type", typeName(ticket.getType()),
+                "source", messages().raw("source-" + ticket.getSource())));
         sender.sendMessage(messages().line("view-owner", "owner", ticket.getOwnerName()));
         sender.sendMessage(messages().line("view-assignee", "assignee", assignee));
         sender.sendMessage(messages().line("view-created",
                 "date", com.ucucraft.tickets.util.TimeFormat.format(ticket.getCreatedAt())));
         sender.sendMessage(messages().line("view-message", "message", ticket.getMessage()));
+        if (!ticket.getAttachments().isEmpty()) {
+            sender.sendMessage(messages().line("view-photos", "count", String.valueOf(ticket.getAttachments().size())));
+        }
         sender.sendMessage(messages().line("view-comments-header"));
         if (ticket.getComments().isEmpty()) {
             sender.sendMessage(messages().line("view-no-comments"));
@@ -259,7 +292,7 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(messages().line("view-comment-entry",
                         "author", c.getAuthor(),
                         "date", com.ucucraft.tickets.util.TimeFormat.format(c.getTimestamp()),
-                        "message", c.getText()));
+                        "message", c.getAttachment() == null ? c.getText() : c.getText() + " " + messages().raw("photo-note")));
             }
         }
     }
@@ -268,6 +301,7 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
         Messages m = messages();
         sender.sendMessage(m.line("help-header"));
         sender.sendMessage(m.line("help-create"));
+        sender.sendMessage(m.line("help-types"));
         sender.sendMessage(m.line("help-list"));
         sender.sendMessage(m.line("help-view"));
         sender.sendMessage(m.line("help-comment"));
@@ -348,6 +382,18 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
         return sender instanceof Player ? sender.getName() : "Console";
     }
 
+    private String typeName(String id) {
+        String key = "type-" + id;
+        String name = messages().raw(key);
+        return name.equals(key) ? id : name;
+    }
+
+    private String typeHint(String id) {
+        String key = "type-" + id + "-hint";
+        String hint = messages().raw(key);
+        return hint.equals(key) ? "" : hint;
+    }
+
     private String join(String[] args, int from) {
         return String.join(" ", Arrays.copyOfRange(args, from, args.length));
     }
@@ -355,11 +401,16 @@ public class TicketCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String alias, @NotNull String[] args) {
+        if (args.length == 2 && (args[0].equalsIgnoreCase("create") || args[0].equalsIgnoreCase("new")
+                || (args[0].equalsIgnoreCase("open") && isAdmin(sender)))) {
+            String start = args[1].toLowerCase();
+            return config().types().stream().map(t -> t.id()).filter(id -> id.startsWith(start)).toList();
+        }
         if (args.length != 1) {
             return List.of();
         }
         List<String> subs = new ArrayList<>(
-                Arrays.asList("create", "list", "view", "comment", "close", "help"));
+                Arrays.asList("create", "types", "list", "view", "comment", "close", "help"));
         if (isAdmin(sender)) {
             subs.addAll(Arrays.asList("open", "reopen", "assign", "reload"));
         }

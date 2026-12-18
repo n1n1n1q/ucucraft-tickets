@@ -3,6 +3,7 @@ package com.ucucraft.tickets;
 import com.ucucraft.tickets.command.TicketCommand;
 import com.ucucraft.tickets.config.Messages;
 import com.ucucraft.tickets.config.PluginConfig;
+import com.ucucraft.tickets.identity.Identity;
 import com.ucucraft.tickets.listener.AdminJoinListener;
 import com.ucucraft.tickets.manager.TicketManager;
 import com.ucucraft.tickets.notify.InGameNotifier;
@@ -65,14 +66,17 @@ public final class TicketsPlugin extends JavaPlugin {
         if (!config.telegramEnabled()) {
             return;
         }
-        if (config.telegramToken().isBlank() || config.telegramChatId().isBlank()) {
-            getLogger().warning("Telegram is enabled but bot-token or chat-id is missing; skipping.");
+        if (config.telegramToken().isBlank() || config.telegramToken().startsWith("PUT-")) {
+            getLogger().warning("Telegram is enabled but bot-token is missing; skipping.");
             return;
         }
-        TelegramClient client = new TelegramClient(config.telegramToken(), getLogger());
-        this.telegramNotifier = new TelegramNotifier(config, messages, client);
+        if (config.staffChats().isEmpty()) {
+            getLogger().warning("No telegram.chat-id is set: staff won't get ticket notifications in Telegram.");
+        }
+        TelegramClient client = new TelegramClient(config.telegramApiUrl(), config.telegramToken(), getLogger());
+        this.telegramBot = new TelegramBot(config, messages, ticketManager, client, getLogger(), this::identity);
+        this.telegramNotifier = new TelegramNotifier(config, messages, client, telegramBot);
         ticketManager.addListener(telegramNotifier);
-        this.telegramBot = new TelegramBot(config, messages, ticketManager, client, getLogger());
         telegramBot.start();
     }
 
@@ -97,5 +101,21 @@ public final class TicketsPlugin extends JavaPlugin {
 
     public TicketManager ticketManager() {
         return ticketManager;
+    }
+
+    private volatile Identity identity;
+
+    /**
+     * Telegram links from UcucraftAuth when it is installed and enabled. Looked up lazily, so the
+     * load order of the two plugins does not matter.
+     */
+    public Identity identity() {
+        Identity current = identity;
+        if (current == null || !current.available()) {
+            current = getServer().getPluginManager().isPluginEnabled("UcucraftAuth")
+                    ? com.ucucraft.tickets.identity.AuthIdentity.create() : Identity.NONE;
+            identity = current;
+        }
+        return current;
     }
 }

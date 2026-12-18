@@ -29,8 +29,12 @@ public class InGameNotifier implements TicketListener {
 
     @Override
     public void onTicketCreated(Ticket ticket) {
+        String typeKey = "type-" + ticket.getType();
+        String type = messages.raw(typeKey).equals(typeKey) ? ticket.getType() : messages.raw(typeKey);
         Component msg = messages.get("notify-new-ticket",
                 "id", String.valueOf(ticket.getId()),
+                "type", type,
+                "source", messages.raw("source-" + ticket.getSource()),
                 "owner", ticket.getOwnerName(),
                 "message", ticket.getMessage())
                 .clickEvent(ClickEvent.runCommand("/ticket view " + ticket.getId()));
@@ -51,7 +55,7 @@ public class InGameNotifier implements TicketListener {
             Component msg = messages.get("notify-admin-comment",
                     "id", String.valueOf(ticket.getId()),
                     "author", comment.getAuthor(),
-                    "message", comment.getText())
+                    "message", withPhoto(comment))
                     .clickEvent(ClickEvent.runCommand("/ticket view " + ticket.getId()));
             sync(() -> notifyAdmins(msg));
         } else {
@@ -59,10 +63,14 @@ public class InGameNotifier implements TicketListener {
             Component msg = messages.get("notify-owner-reply",
                     "id", String.valueOf(ticket.getId()),
                     "author", comment.getAuthor(),
-                    "message", comment.getText())
+                    "message", withPhoto(comment))
                     .clickEvent(ClickEvent.runCommand("/ticket view " + ticket.getId()));
             sync(() -> notifyOwner(ticket, msg));
         }
+    }
+
+    private String withPhoto(Comment comment) {
+        return comment.getAttachment() == null ? comment.getText() : comment.getText() + " " + messages.raw("photo-note");
     }
 
     private void notifyAdmins(Component message) {
@@ -74,6 +82,9 @@ public class InGameNotifier implements TicketListener {
     }
 
     private void notifyOwner(Ticket ticket, Component message) {
+        if (ticket.getOwnerUuid().startsWith(Ticket.GUEST_PREFIX)) {
+            return; // A Telegram guest has no Minecraft account to tell.
+        }
         Player owner = Bukkit.getPlayer(UUID.fromString(ticket.getOwnerUuid()));
         if (owner != null && owner.isOnline()) {
             owner.sendMessage(message);

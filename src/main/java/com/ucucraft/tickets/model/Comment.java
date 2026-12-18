@@ -6,6 +6,8 @@ public class Comment {
     private AuthorType type;
     private String text;
     private long timestamp;
+    /** Telegram file id of a photo sent with the comment, or null. */
+    private String attachment;
 
     public Comment() {
     }
@@ -31,5 +33,13 @@ public class Comment {
 
     public long getTimestamp() {
         return timestamp;
+    }
+
+    public String getAttachment() {
+        return attachment;
+    }
+
+    public void setAttachment(String attachment) {
+        this.attachment = attachment;
     }
 }

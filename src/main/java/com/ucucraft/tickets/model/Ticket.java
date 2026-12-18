@@ -15,6 +15,18 @@ public class Ticket {
     private String closedBy;
     private String assignee;
     private List<Comment> comments = new ArrayList<>();
+    /** Ticket type id from config.yml; tickets saved before types existed read as {@link #DEFAULT_TYPE}. */
+    private String type;
+    /** Where it was opened: {@code game} or {@code telegram}. */
+    private String source;
+    /** The owner's Telegram user id, for replies in Telegram; null when they have none. */
+    private Long telegramChat;
+    /** Telegram file ids of photos sent with the ticket. */
+    private List<String> attachments = new ArrayList<>();
+
+    public static final String DEFAULT_TYPE = "other";
+    /** Owner id prefix of tickets from Telegram users with no linked Minecraft account. */
+    public static final String GUEST_PREFIX = "telegram:";
 
     public Ticket() {
     }
@@ -85,6 +97,37 @@ public class Ticket {
             comments = new ArrayList<>();
         }
         return comments;
+    }
+
+    public String getType() {
+        return type == null || type.isBlank() ? DEFAULT_TYPE : type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getSource() {
+        return source == null ? "game" : source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public Long getTelegramChat() {
+        return telegramChat;
+    }
+
+    public void setTelegramChat(Long telegramChat) {
+        this.telegramChat = telegramChat;
+    }
+
+    public List<String> getAttachments() {
+        if (attachments == null) {
+            attachments = new ArrayList<>();
+        }
+        return attachments;
     }
 
     public boolean isOpen() {

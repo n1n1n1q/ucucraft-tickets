@@ -44,9 +44,22 @@ public class TicketManager {
     }
 
     public Ticket createTicket(String ownerUuid, String ownerName, String message) {
+        return createTicket(ownerUuid, ownerName, message, Ticket.DEFAULT_TYPE, "game", null, List.of());
+    }
+
+    /**
+     * Opens a ticket of a type. {@code telegramChat} is the owner's Telegram user id, so staff
+     * replies reach them there too; {@code attachments} are Telegram photo file ids.
+     */
+    public Ticket createTicket(String ownerUuid, String ownerName, String message, String type,
+                               String source, Long telegramChat, List<String> attachments) {
         Ticket ticket;
         synchronized (this) {
             ticket = new Ticket(nextId++, ownerUuid, ownerName, message, System.currentTimeMillis());
+            ticket.setType(type);
+            ticket.setSource(source);
+            ticket.setTelegramChat(telegramChat);
+            ticket.getAttachments().addAll(attachments);
             tickets.put(ticket.getId(), ticket);
             save();
         }
@@ -65,6 +78,11 @@ public class TicketManager {
     public synchronized List<Ticket> getByOwner(String ownerUuid) {
         return sorted(tickets.values().stream()
                 .filter(t -> t.getOwnerUuid().equals(ownerUuid)).toList());
+    }
+
+    /** Tickets owned by any of these owner ids, newest first. */
+    public synchronized List<Ticket> getByOwners(java.util.Collection<String> owners) {
+        return sorted(tickets.values().stream().filter(t -> owners.contains(t.getOwnerUuid())).toList());
     }
 
     public synchronized int countOpenByOwner(String ownerUuid) {
@@ -115,6 +133,11 @@ public class TicketManager {
     }
 
     public Comment addComment(int id, String author, AuthorType type, String text) {
+        return addComment(id, author, type, text, null);
+    }
+
+    /** Adds a comment, with a Telegram photo file id when {@code attachment} is not null. */
+    public Comment addComment(int id, String author, AuthorType type, String text, String attachment) {
         Ticket ticket;
         Comment comment;
         synchronized (this) {
@@ -123,6 +146,7 @@ public class TicketManager {
                 return null;
             }
             comment = new Comment(author, type, text, System.currentTimeMillis());
+            comment.setAttachment(attachment);
             ticket.getComments().add(comment);
             save();
         }
